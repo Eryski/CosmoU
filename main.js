@@ -69,6 +69,8 @@ const read = () => {
   }
 };
 const write = s => fs.writeFileSync(cfgFile(), JSON.stringify(s, null, 2));
+// every controller SDL knows – also the ones Chromium does not (pads.js, js/sdl-pads.js)
+const PADS = require('./pads')({ ipcMain, win: () => mainWin });
 const EXT = ['.wua', '.wud', '.wux', '.rpx'];
 
 const autoDir = () => path.join(app.getPath('userData'), 'covers-auto');
@@ -379,11 +381,13 @@ app.whenReady().then(() => {
       ]),
     );
   mainWin = win;
+  PADS.attach(win);
   // (CosmoU's browser goes with it)
   win.on('closed', () => webWin && !webWin.isDestroyed() && webWin.close());
   win.loadFile('index.html');
 });
 app.on('window-all-closed', () => app.quit());
+app.on('will-quit', () => PADS.stop());
 
 ipcMain.handle('settings', () => read());
 ipcMain.handle('scan', () => {

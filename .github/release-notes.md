@@ -1,10 +1,14 @@
 ## 💙 Thank you!
 
-CosmoU 0.15.0 – the **Free Edition** – is a bug-fix update built from your reports in the CosmoU Discord, most of all from **Eduard** and **John**. Thank you for testing everything and writing every little thing down! 🎉
+CosmoU 0.15.0 – the **Free Edition** – is a bug-fix update built from your reports in the CosmoU Discord, most of all from **Eduard**, **John** and **TheWeakestWitch**. Thank you for testing everything and writing every little thing down! 🎉
 
 CosmoU stays free: this version, and every update for it.
 
 ## 🛠️ Fixed
+
+### 🎮 Controller
+- **Pro Controllers in Switch mode work** – controllers that act like a Switch Pro Controller (**8BitDo Ultimate 2** and other 8BitDo pads in Switch mode, other look-alikes) were not seen by CosmoU on Windows and Linux. CosmoU now reads them itself through **SDL** – the same way Cemu and most emulators do. While a game runs, CosmoU lets go of them. *(TheWeakestWitch)*
+- **Several controllers at once** – the one you used last is in charge, so a second controller lying around never takes the controls away.
 
 ### 📦 Case Room
 - **Apps have cases now** – a PC port or a tool you added as an app shows up in the Case Room of its console, like in the library. *(Eduard)*

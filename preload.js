@@ -101,4 +101,7 @@ contextBridge.exposeInMainWorld('api', {
   cemuInstall: () => r.invoke('cemuInstall'),
   cemuCancel: () => r.invoke('cemuCancel'),
   onCemuProgress: cb => r.on('cemu-progress', (_, d) => cb(d)),
+  // controllers read through SDL (pads.js): their state, and a rumble for one of them
+  onSdlPads: fn => r.on('sdl-pads', (_, p) => fn(p)),
+  sdlRumble: (key, ms, strong, weak) => r.send('sdl-rumble', key, ms, strong, weak),
 });

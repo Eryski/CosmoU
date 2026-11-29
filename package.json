@@ -18,6 +18,9 @@
  "dependencies": {
   "adm-zip": "^0.5.16"
  },
+ "optionalDependencies": {
+  "@kmamal/sdl": "0.11.13"
+ },
  "build": {
   "appId": "com.cosmou.app",
   "productName": "CosmoU",
@@ -27,6 +30,7 @@
   "files": [
    "main.js",
    "platform.js",
+   "pads.js",
    "preload.js",
    "browser-preload.js",
    "browser.html",
@@ -96,6 +100,9 @@
       "universal"
      ]
     }
+   ],
+   "files": [
+    "!node_modules/@kmamal/**"
    ]
   },
   "dmg": {
@@ -149,7 +156,11 @@
     "libuuid1",
     "libsecret-1-0"
    ]
-  }
+  },
+  "npmRebuild": false,
+  "asarUnpack": [
+   "node_modules/@kmamal/sdl/dist/**"
+  ]
  },
  "homepage": "https://github.com/Eryski/CosmoU",
  "author": {
