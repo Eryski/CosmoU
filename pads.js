@@ -21,7 +21,21 @@ module.exports = function ({ win, ipcMain }) {
     // SDL starts its video and sound too: their "dummy" drivers – they never touch CosmoU's own window. Controllers
     // are read even without a window of SDL's own. (Only for this start: emulators CosmoU starts later get the
     // environment as it was.)
-    const set = { SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS: '1' },
+    // On Windows SDL reads only through its own HID drivers (Switch-mode pads and the like). Its Raw Input, Windows
+    // Gaming Input, XInput and DirectInput drivers stay off: Raw Input belongs to the window's own controller reading
+    // – SDL taking it over in the same program left CosmoU with no controller at all (Eduard, 0.15.0).
+    const set = {
+        SDL_VIDEODRIVER: 'dummy',
+        SDL_AUDIODRIVER: 'dummy',
+        SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS: '1',
+        SDL_JOYSTICK_RAWINPUT: '0',
+        SDL_JOYSTICK_WGI: '0',
+        SDL_XINPUT_ENABLED: '0',
+        SDL_DIRECTINPUT_ENABLED: '0',
+        SDL_JOYSTICK_HIDAPI_XBOX: '0',
+        SDL_JOYSTICK_HIDAPI_PS4: '0',
+        SDL_JOYSTICK_HIDAPI_PS5: '0',
+      },
       was = {};
     for (const k in set) (was[k] = process.env[k]), (process.env[k] = set[k]);
     try {
