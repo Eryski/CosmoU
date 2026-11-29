@@ -1585,6 +1585,12 @@
   color: var(--acc);
 }
 .cz-linfo h2 {
+  max-width: min(46vw, calc(var(--u) * 620));
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
   margin: calc(var(--u) * 8) 0 0;
   font: 800 calc(var(--u) * 26) / 1.1 var(--czf);
   letter-spacing: -0.015em;

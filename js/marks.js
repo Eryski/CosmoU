@@ -236,6 +236,29 @@ function mkBuild() {
   );
   document.body.append(mkEl);
 }
+// the game in the middle has the shape of its picture: a DS or 3DS box, a tall Wii box, a square icon – the whole
+// picture, nothing cut off at the top (Eduard: "short on top 3ds and DS")
+function mkShape(g) {
+  const cov = mkEl.querySelector('.mk-cover'),
+    set = r => {
+      r = r > 0 ? Math.max(0.62, Math.min(1.6, r)) : 1;
+      cov.style.setProperty('--cw', r < 1 ? r.toFixed(3) : 1);
+      cov.style.setProperty('--ch', r > 1 ? (1 / r).toFixed(3) : 1);
+      const a = mkEl.querySelector('.mk-art');
+      // (its whole picture: the soft frame around a picture that is not quite square is not needed any more)
+      if (a.classList.contains('fit')) {
+        a.classList.remove('fit');
+        a.style.backgroundImage = `url("${g.cover}")`;
+      }
+    };
+  cov.style.removeProperty('--cw');
+  cov.style.removeProperty('--ch');
+  if (!g.cover) return;
+  if (typeof coverShape === 'object' && coverShape.has(g.cover)) return set(coverShape.get(g.cover));
+  const im = new Image();
+  im.onload = () => mkGame === g && set(im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0);
+  im.src = g.cover;
+}
 function markWheel(g) {
   g = g || cur();
   if (!g) return;
@@ -245,6 +268,7 @@ function markWheel(g) {
   mkEl.classList.remove('closing', 'apply', 'on');
   // the game in the middle, and its colours behind everything
   paint(mkEl.querySelector('.mk-art'), g);
+  mkShape(g);
   mkEl.querySelector('.mk-game').textContent = g.name;
   const bg = mkEl.querySelector('.mk-bg');
   bg.style.setProperty('--cover', g.cover ? `url("${g.cover}")` : 'none');

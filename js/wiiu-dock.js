@@ -158,9 +158,21 @@ addEventListener(
 );
 // a click on a game: the games are chosen again
 $('#whgrid').addEventListener('pointerdown', () => whZone === 'dock' && whDockReset(), true);
+// TV mode: the legend of the buttons (#tvbar) lies at the bottom – the bar keeps clear of it, however tall the
+// legend is (a bigger font, two lines in a narrow window) (John: "TV mode UI slightly overlays the menu")
+function whTvRoom() {
+  const bar = $('#tvbar');
+  if (!bar || !document.body.classList.contains('tv')) return document.body.style.removeProperty('--whtvb');
+  const r = bar.getBoundingClientRect();
+  if (!r.height) return document.body.style.removeProperty('--whtvb');
+  document.body.style.setProperty('--whtvb', Math.ceil(innerHeight - r.top + 14) + 'px');
+}
+addEventListener('resize', () => requestAnimationFrame(whTvRoom));
 // leaving the Home Menu (another view, another console): the next visit starts on the games
 const _renderWhDock = render;
 render = function () {
   if (whZone === 'dock' && !(isHome() && whFull())) whZone = 'grid';
-  return _renderWhDock.apply(this, arguments);
+  const r = _renderWhDock.apply(this, arguments);
+  whTvRoom();
+  return r;
 };

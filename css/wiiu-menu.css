@@ -462,12 +462,13 @@ body.whfull #whome.wh-narrow #whav::after {
 body.whfull #whome.wh-narrow #whav {
   padding: 0 calc(5px * var(--u));
 }
-/* TV mode: the legend of the buttons lies at the very bottom – the bar sits above it */
+/* TV mode: the legend of the buttons lies at the very bottom – the bar sits above it, with room in between (its
+   height is measured: js/wiiu-dock.js, --whtvb), and the name above the bar keeps its distance (John) */
 body.tv.whfull .wh-foot {
-  padding-bottom: calc(8px * var(--u));
+  padding-bottom: calc(14px * var(--u));
 }
 body.tv.whfull .wh-dock {
-  margin-bottom: 62px;
+  margin-bottom: var(--whtvb, 78px);
 }
 
 /* ---------- dark ---------- */

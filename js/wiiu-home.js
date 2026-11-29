@@ -87,8 +87,15 @@ function whSize() {
       narrow = W < 760,
       side = narrow ? 10 : Math.round(92 * u),
       gap = Math.round(Math.max(8, 20 * u)),
-      tvPad = document.body.classList.contains('tv') ? 58 : 0,
-      room = H - Math.round(74 * u) - Math.round(54 * u) - Math.round(98 * u) - tvPad - 10,
+      // the name and the bar of buttons as tall as they really are, and in TV mode the legend under them (John: the
+      // tiles were measured for a smaller name and bar and pushed the name onto the bar)
+      tv = document.body.classList.contains('tv'),
+      foot = home.querySelector('.wh-foot'),
+      dk = $('#whdock'),
+      footH = Math.max(Math.round(54 * u), foot ? foot.offsetHeight : 0),
+      dockH = Math.max(Math.round(76 * u), dk ? dk.offsetHeight : 0),
+      below = tv ? (typeof whTvRoom === 'function' && whTvRoom(), parseFloat(document.body.style.getPropertyValue('--whtvb')) || 78) : Math.round(22 * u),
+      room = H - Math.round(74 * u) - footH - dockH - below - 12,
       s = Math.floor(Math.min((W - side * 2 - gap * (WH_COLS - 1) - 20) / WH_COLS, (room - gap * (WH_ROWS - 1)) / WH_ROWS));
     home.style.setProperty('--u', u.toFixed(3));
     home.style.setProperty('--whside', side + 'px');

@@ -622,13 +622,16 @@ function n2SelUi(scroll) {
     n2Slide();
     n2Hero(n2$('n2row').children[n2.i] || null);
   }
-  if (n2.scr === 'lib' && el && el.dataset.g) n2Ambient(gameOf(el.dataset.g));
+  // (the Library: the room keeps its colours while you go through the games – changing them on every step made the
+  // whole screen flash like a reloaded page – Eduard)
   if (el) {
     el.classList.add('n2-sel');
     // a long list: the chosen line stays in view
     if (n2.pop || n2.qs) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // (the whole cell – the square, its frame and its name – not just the square: the last row was cut off at the
+    // bottom – Eduard)
     else if (scroll && n2.scr === 'lib')
-      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      (el.closest('.n2-cell') || el).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     const f = document.activeElement;
     if (n2.on && f !== el && el.focus && !n2.ptr && !(f && f.id === 'n2q') && !document.querySelector('dialog[open]')) el.focus({ preventScroll: true });
     if (el.dataset.g) n2Pick(gameOf(el.dataset.g));

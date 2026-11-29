@@ -8836,6 +8836,24 @@ html {
 .sw-a[hidden] {
   display: none;
 }
+/* Recently played switched on: the button lit in its colour, with a dot (pressed again, every game comes back) */
+.sw-a.sw-on {
+  background: var(--ac);
+}
+.sw-a.sw-on svg {
+  stroke: #fff;
+}
+.sw-a.sw-on::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ac);
+}
 .sw-a svg {
   width: 30px;
   height: 30px;

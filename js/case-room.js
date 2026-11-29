@@ -97,7 +97,7 @@ const czFace = () => (typeof nx === 'object' && nx.on ? 'switch' : typeof n2 ===
 const czIsOn = () => cz.on;
 const czG = () => cz.list[cz.i] || null;
 const cz$ = id => document.getElementById(id);
-const czSysName = g => (typeof SYS === 'object' && SYS[g ? sysOf(g) : curSys] ? SYS[g ? sysOf(g) : curSys].name : '');
+const czSysName = g => (typeof SYS === 'object' && SYS[g ? czSysOfG(g) : curSys] ? SYS[g ? czSysOfG(g) : curSys].name : '');
 function czSnd(kind) {
   try {
     if (cz.face === 'switch2' && typeof n2Snd === 'function') return n2Snd(kind);
@@ -106,11 +106,16 @@ function czSnd(kind) {
 }
 
 // ---------- the games: every game of the console on screen, A–Z (no apps, the games inside folders too) ----------
+// (and its apps, like in the library: a PC port added as an app has a case of its own – Eduard: "apps do not work
+// with the cover box UI")
+const czOn = (g, k) =>
+  !/^folder/.test(g.kind || '') && (g.kind === 'app' ? !g.appSys || g.appSys === 'all' || g.appSys === k : sysOf(g) === k);
+const czCount = k => games.filter(g => czOn(g, k)).length;
 function czGames() {
-  return games
-    .filter(g => g.kind !== 'app' && !/^folder/.test(g.kind || '') && sysOf(g) === curSys)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return games.filter(g => czOn(g, curSys)).sort((a, b) => a.name.localeCompare(b.name));
 }
+// the console whose case a game has: an app has the case of the console it is in
+const czSysOfG = g => (g && g.kind === 'app' ? (g.appSys && g.appSys !== 'all' ? g.appSys : curSys) : sysOf(g));
 const czSigOf = l => l.map(g => g.name + '\u0001' + (g.cover || '')).join('\u0002');
 
 // ---------- opening and closing ----------
@@ -402,7 +407,7 @@ async function czBadgesLoad() {
 czBadgesLoad();
 function czCase(g, full) {
   const e = document.createElement('div'),
-    s2 = typeof nxLookOf === 'function' && nxLookOf(sysOf(g)) === 'switch2';
+    s2 = typeof nxLookOf === 'function' && nxLookOf(czSysOfG(g)) === 'switch2';
   e.className = 'cz-case' + (s2 ? ' cz-s2' : '');
   e.dataset.g = g.name;
   // your own picture for the red field (Settings → Games & Consoles → Covers): this console's, or the one for all
@@ -443,7 +448,7 @@ function czCase(g, full) {
 // the console on the band: "SWITCH" – or "SWITCH" with a "2" of its own on the Switch 2
 function czBandText(x, g) {
   const cn = czSysName(g).toUpperCase(),
-    m = typeof nxLookOf === 'function' && nxLookOf(sysOf(g)) === 'switch2' && cn.match(/^(.*\S)\s*2$/);
+    m = typeof nxLookOf === 'function' && nxLookOf(czSysOfG(g)) === 'switch2' && cn.match(/^(.*\S)\s*2$/);
   if (!m) return (x.textContent = cn);
   x.textContent = m[1] + ' ';
   const b = document.createElement('b');
@@ -669,14 +674,14 @@ function czSysStep(d) {
 function czSysUi() {
   const box = cz$('czsyss'),
     l = czSysList(),
-    key = l.map(k => k + ':' + games.filter(g => g.kind !== 'app' && sysOf(g) === k).length).join() + '|' + curSys;
+    key = l.map(k => k + ':' + czCount(k)).join() + '|' + curSys;
   if (box.dataset.k === key) return;
   box.dataset.k = key;
   box.hidden = l.length < 2;
   box.replaceChildren(
     ...l.map(k => {
       const b = document.createElement('button'),
-        n = games.filter(g => g.kind !== 'app' && !/^folder/.test(g.kind || '') && sysOf(g) === k).length;
+        n = czCount(k);
       b.dataset.s = k;
       b.setAttribute('role', 'tab');
       b.className = k === curSys ? 'on' : '';
@@ -920,6 +925,8 @@ function czArt() {
   const g = czG();
   if (!g || !czArtOk()) return czSnd('bump');
   sel = g.name;
+  // an app: its picture is chosen where the app is edited
+  if (g.kind === 'app') return typeof openApp === 'function' ? openApp(g) : czSnd('bump');
   czPopOpen('Artwork', g.name, [
     {
       label: 'Choose a picture…',
@@ -951,7 +958,7 @@ function czArt() {
   ]);
 }
 // the Switch and the Switch 2: one game's automatic cover again (main.js coverReload)
-const czReloadOk = g => czArtOk() && !!api.coverReload && ['switch', 'switch2'].includes(sysOf(g));
+const czReloadOk = g => czArtOk() && !!api.coverReload && g.kind !== 'app' && ['switch', 'switch2'].includes(sysOf(g));
 async function czReload(g) {
   const ok = await api.coverReload(g.name);
   toast(ok ? '↻ Looking for a cover for “' + g.name + '”…' : 'No cover to look for here', 2600);

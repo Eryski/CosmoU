@@ -15,7 +15,8 @@ let chOrder = [],
   chAll = false,
   chAllAt = '';
 const CH_APPS = [
-  ['recent', 'Recently played', '#e8485b', 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', () => document.querySelector('nav button[data-v="recent"]').click()],
+  // (on and off: pressed again, every game is back – Eduard: "this just hides every other game … cannot find my games")
+  ['recent', 'Recently played', '#e8485b', 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', () => document.querySelector(view === 'recent' ? 'nav button[data-v="lib"]' : 'nav button[data-v="recent"]').click()],
   ['themes', 'Themes', '#f0a020', 'M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8ZM7.5 12.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z', () => openSettings('look')],
   ['pads', 'Controllers', '#3c8cf0', 'M7 9h4M9 7v4M15.5 9.5h.01M18 11.5h.01M6.5 5h11A4.5 4.5 0 0 1 22 9.5v3a4.5 4.5 0 0 1-8.2 2.6l-.3-.4a2 2 0 0 0-3 0l-.3.4A4.5 4.5 0 0 1 2 12.5v-3A4.5 4.5 0 0 1 6.5 5Z', () => openSettings('controls')],
   ['systems', 'Consoles', '#27b6d6', 'M4 6h16v10H4zM9 20h6M12 16v4', () => sysMenu(document.querySelector('#swapps [data-a="systems"]'))],
@@ -215,6 +216,12 @@ function buildCHome(l) {
       apps.append(b);
     });
   apps.querySelector('[data-a="systems"]').hidden = sysAvail().length < 2;
+  // Recently played is on: the button says so, and how to get every game back
+  const rb = apps.querySelector('[data-a="recent"]');
+  rb.classList.toggle('sw-on', view === 'recent');
+  rb.setAttribute('aria-pressed', view === 'recent' ? 'true' : 'false');
+  rb.title = view === 'recent' ? 'Recently played is on – press again for every game' : 'Recently played';
+  rb.querySelector('span').textContent = view === 'recent' ? 'All games' : 'Recently played';
   chZoneUi();
 }
 function chTop(g) {

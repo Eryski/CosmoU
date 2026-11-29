@@ -460,8 +460,9 @@
 }
 .mk-cover {
   position: relative;
-  width: calc(var(--w) * 0.21);
-  height: calc(var(--w) * 0.21);
+  /* (the shape of the game's picture: js/marks.js mkShape) */
+  width: calc(var(--w) * 0.21 * var(--cw, 1));
+  height: calc(var(--w) * 0.21 * var(--ch, 1));
   border-radius: calc(var(--w) * 0.04);
   transform: perspective(calc(var(--w) * 1.3)) rotateX(calc(var(--sy) * -13deg)) rotateY(calc(var(--sx) * 13deg));
   box-shadow: calc(var(--sx) * var(--w) * -0.018) calc(var(--w) * 0.024 + var(--sy) * var(--w) * -0.014) calc(var(--w) * 0.06) rgba(0, 0, 0, 0.55);
@@ -609,6 +610,8 @@
   }
 }
 .mk-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   margin-top: calc(var(--w) * 0.038);
   font-size: calc(var(--w) * 0.05);
   font-weight: 800;

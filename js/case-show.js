@@ -216,7 +216,7 @@ function czDetFill(g) {
       }
     })(),
     parts = String(g.format || '').split(' · '),
-    emu = typeof SYS === 'object' && SYS[sysOf(g)] && SYS[sysOf(g)].emu ? SYS[sysOf(g)].emu : '',
+    emu = g.kind !== 'app' && typeof SYS === 'object' && SYS[sysOf(g)] && SYS[sysOf(g)].emu ? SYS[sysOf(g)].emu : '',
     box = cz$('czdscroll'),
     mx = Math.max(1, ...x.weeks),
     e = (tag, cls, txt) => {

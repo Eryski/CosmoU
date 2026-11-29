@@ -53,7 +53,17 @@ async function load() {
   games.forEach(sample);
   applySystem(true);
   render();
-  $('#grid').classList.add('swap');
+  swapIn($('#grid'));
+}
+// a view comes in: its games rise one after the other – once. (The class stayed on, and every new drawing of the
+// grid – each step of a game being moved – played it again: the whole page looked reloaded – Eduard)
+function swapIn(t) {
+  if (!t) return;
+  t.classList.remove('swap');
+  void t.offsetWidth;
+  t.classList.add('swap');
+  clearTimeout(t._swapT);
+  t._swapT = setTimeout(() => t.classList.remove('swap'), 1600);
 }
 const fill = () => {
   $('#pc').textContent = cfg.cemuPath
@@ -114,11 +124,7 @@ document.querySelectorAll('nav button').forEach(
           if (typeof sortUi === 'function') sortUi();
         }
         render();
-        for (const t of [$('#grid'), $('#cf')]) {
-          t.classList.remove('swap');
-          void t.offsetWidth;
-          t.classList.add('swap');
-        }
+        for (const t of [$('#grid'), $('#cf')]) swapIn(t);
       });
     }),
 );
@@ -135,10 +141,7 @@ document.querySelectorAll('#vt button').forEach(
         lsSys('viewMode', mode);
         syncMode();
         render();
-        const t = $(mode === 'grid' ? '#grid' : mode === 'wiiu' ? '#wu' : mode === 'chome' ? '#sw' : '#cf');
-        t.classList.remove('swap');
-        void t.offsetWidth;
-        t.classList.add('swap');
+        swapIn($(mode === 'grid' ? '#grid' : mode === 'wiiu' ? '#wu' : mode === 'chome' ? '#sw' : '#cf'));
       });
     }),
 );

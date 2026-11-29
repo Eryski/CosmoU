@@ -70,24 +70,36 @@
     opacity 0.55s ease,
     filter 0.55s ease;
 }
-#cz[data-lay='show'] .cz-case:not(.cz-sel) {
+/* (the case that is looked at closer is never one of them: a filter on a case draws it flat – its booklet and its
+   inside showed through, mirrored, when it was turned round, and the cartridge lay on the closed cover – Eduard) */
+#cz[data-lay='show'] .cz-case:not(.cz-sel):not(.cz-lkc) {
   filter: brightness(0.82);
 }
 /* the cartridge stays in its case here */
 #cz[data-lay='show'] .cz-case:not(.cz-lkc) .cz-cart {
   opacity: 0;
 }
-/* another console: the cases come out of the light */
+/* another console: the cases come out of the light (the light on the stage, not on each case – a filter on a case
+   draws it flat, and its cartridge showed on its cover) */
+.cz-stage.cz-arrive {
+  animation: czArriveSt 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
 .cz-stage.cz-arrive .cz-case {
   animation: czArrive 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 @keyframes czArrive {
   0% {
     opacity: 0;
-    filter: blur(22px) brightness(2.2) saturate(0.4);
   }
   45% {
     opacity: 0.55;
+  }
+}
+@keyframes czArriveSt {
+  0% {
+    filter: blur(22px) brightness(2.2) saturate(0.4);
+  }
+  45% {
     filter: blur(10px) brightness(1.5);
   }
   100% {
@@ -300,6 +312,8 @@
 }
 .cz-dname {
   max-width: 82%;
+  /* (a long name wraps – a very long word breaks – instead of running out of the window) */
+  overflow-wrap: anywhere;
   margin: 0 0 calc(var(--u) * 18);
   font-size: calc(var(--u) * 46);
   line-height: 1.04;

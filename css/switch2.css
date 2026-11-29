@@ -757,6 +757,8 @@ body.face-n2.n2-light {
   padding: calc(var(--u) * 14) calc(var(--u) * 54) calc(var(--u) * 40) calc(var(--u) * 72);
   align-content: start;
   scrollbar-width: none;
+  /* a chosen game scrolled into view keeps room for its frame above it and for its name below it */
+  scroll-padding: calc(var(--u) * 18) 0 calc(var(--u) * 26);
 }
 .n2-grid::-webkit-scrollbar {
   display: none;

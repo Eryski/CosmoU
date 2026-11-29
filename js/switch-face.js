@@ -523,7 +523,8 @@ function nxSelUi(scroll) {
   } else if (nx.scr === 'game') el = $('#nxgnav').children[nx.gi];
   if (el) {
     el.classList.add('nx-sel');
-    if (scroll) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // (All Software: the whole cell, its name too – like the Switch 2's Library)
+    if (scroll) (el.closest('.nx-cell') || el).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     // the keyboard focus follows the frame (screen readers read what is chosen) – not while typing a search
     const f = document.activeElement;
     if (nx.on && f !== el && el.focus && !nx.ptr && !(f && f.id === 'nxq') && !document.querySelector('dialog[open]')) el.focus({ preventScroll: true });
