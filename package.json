@@ -3,7 +3,7 @@
  "productName": "CosmoU",
  "version": "0.15.0",
  "description": "CosmoU – a Wii U style launcher for Cemu",
- "main": "main.js",
+ "main": "boot.js",
  "scripts": {
   "start": "electron .",
   "dist": "electron-builder --win --publish never",
@@ -28,6 +28,8 @@
    "output": "dist"
   },
   "files": [
+   "boot.js",
+   "pro-unlock.js",
    "main.js",
    "platform.js",
    "pads.js",

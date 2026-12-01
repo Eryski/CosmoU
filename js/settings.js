@@ -514,6 +514,7 @@ const SX_ICON = {
   plaza:
     '<svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="7.5" fill="#fff"/><path d="M6 28c1-6 5-9 10-9s9 3 10 9z" fill="#fff"/><circle cx="13.3" cy="12" r="1.3" fill="#3aa86b"/><circle cx="18.7" cy="12" r="1.3" fill="#3aa86b"/></svg>',
   data: '<svg viewBox="0 0 32 32"><path fill="#fff" d="M6 6.5A2.5 2.5 0 0 1 8.5 4h12.6l4.9 4.9v16.6a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 6 25.5z"/><rect x="10" y="6.5" width="9" height="6" rx="1" fill="#e0a91e"/><rect x="10" y="17" width="12" height="7.5" rx="1.2" fill="#e0a91e"/></svg>',
+  pro: '<svg viewBox="0 0 32 32"><path fill="#fff" d="M5 11l6 5 5-9 5 9 6-5-2.5 14h-17z"/><rect x="7.5" y="25.5" width="17" height="3" rx="1.2" fill="#fff"/></svg>',
   about:
     '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#fff" stroke-width="3"/><circle cx="16" cy="10.4" r="2" fill="#fff"/><path d="M16 15v8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
 };
@@ -529,9 +530,10 @@ const SX = [
   ['graphics', 'Graphics', 'How Cemu draws your games', '#8a6cf0', 'graphics'],
   ['overlay', 'Overlay', 'FPS, usage and notifications while you play', '#5ab55e', 'overlay'],
   ['plaza', 'Buddies & Plaza', 'Your buddies, their posts and the greeting at start', '#3aa86b', ''],
+  ['pro', 'Pro Edition Code', 'Unlock CosmoU Pro with the key from your purchase', '#d4a017', ''],
   ['about', 'About', 'Version, updates, feedback and the community', '#8b959e', 'about'],
 ]
-  .filter(c => !IS_MOBILE || !['graphics', 'overlay'].includes(c[0]))
+  .filter(c => !IS_MOBILE || !['graphics', 'overlay', 'pro'].includes(c[0]))
   .map(c =>
     IS_IOS && c[0] === 'general'
       ? [c[0], 'MeloCafe & Games', 'MeloCafe, your games, icons and your library', c[3], '']
@@ -550,7 +552,7 @@ try {
   if (SX.some(x => x[0] === c)) sxCat = c;
 } catch {}
 // the groups of the category bar: the Wii U's own categories under their own heading, About at the end
-const SX_GROUP = { graphics: 'wiiu', overlay: 'wiiu', plaza: 'wiiu', about: 'end' };
+const SX_GROUP = { graphics: 'wiiu', overlay: 'wiiu', plaza: 'wiiu', pro: 'end', about: 'end' };
 const SX_GROUP_NAME = { wiiu: 'Wii U · Cemu', end: '' };
 (function sxBuild() {
   const nav = $('#sxnav');
@@ -914,3 +916,54 @@ async function openSettings(cat) {
 function openGraphics(cat = 'graphics') {
   return openSettings(cat);
 }
+
+// ================= Pro Edition Code =================
+// a CosmoU Pro key turns this CosmoU into the Pro Edition (pro-unlock.js), then a restart starts it
+(function proCode() {
+  const k = $('#prok'),
+    go = $('#progo'),
+    info = $('#proi');
+  if (!k || !window.api || !api.proActivate) return;
+  const INFO = info.textContent;
+  const ERR = {
+    format: 'That doesn’t look like a CosmoU Pro key. Check it and try again.',
+    unknown_key: 'This key isn’t valid. Check it for typos.',
+    revoked: 'This key has been disabled. Please contact support.',
+    too_many_devices: 'This key is already used on another computer. Each key works on one computer only.',
+    offline: 'Can’t reach the license server. Check your internet connection and try again.',
+  };
+  const say = (t, bad) => {
+    info.textContent = t;
+    info.style.color = bad ? 'var(--bad, #e5534b)' : '';
+  };
+  // the key as you type: COSMO-XXXXX-XXXXX-… (pasting works with or without dashes)
+  k.addEventListener('input', () => {
+    const s = k.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 25);
+    k.value = s.length <= 5 ? s : s.slice(0, 5) + '-' + (s.slice(5).match(/.{1,5}/g) || []).join('-');
+    go.disabled = s.length !== 25;
+    say(INFO);
+  });
+  k.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !go.disabled) go.click();
+  });
+  api.onProProgress(step => say(step === 'download' ? 'Key accepted – getting CosmoU Pro …' : 'Setting up CosmoU Pro …'));
+  go.addEventListener('click', async () => {
+    go.disabled = k.disabled = true;
+    go.textContent = 'Checking …';
+    say('Checking your key …');
+    const r = await api.proActivate(k.value);
+    go.textContent = 'Activate';
+    if (r && r.ok) {
+      say(r.test ? 'CosmoU Pro is unlocked on this computer (test key).' : 'CosmoU Pro is unlocked on this computer.');
+      $('#prodone').hidden = false;
+      $('#prorst').focus();
+      return;
+    }
+    k.disabled = false;
+    go.disabled = false;
+    say(ERR[r && r.error] || 'Something went wrong while setting up CosmoU Pro. Please try again.', true);
+    k.focus();
+  });
+  $('#prorst').addEventListener('click', () => api.proRestart());
+  $('#proshop').addEventListener('click', () => api.proShop());
+})();

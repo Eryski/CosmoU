@@ -10,6 +10,7 @@ const https = require('https'),
 const P = require('./platform');
 const WW = require('./js/win-window.js');
 const GS = require('./js/game-session.js');
+require('./pro-unlock')({ app, ipcMain, shell });
 
 // ---------- portable mode ----------
 // The Windows portable .exe keeps everything (settings, covers, music, themes, saves, a downloaded Cemu) in a
